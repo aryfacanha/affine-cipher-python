@@ -1,4 +1,5 @@
 import hashlib
+import hmac
 import os
 import sys
 from pathlib import Path
@@ -7,6 +8,7 @@ VALID_OPERATIONS = {"criptografar", "decriptografar"}
 ALPHABET_SIZE = 26
 VALID_A_VALUES = [3, 5, 7, 9, 11, 15, 17, 19, 21, 23, 25]
 HEADER_PREFIX = "AFFINE_CIPHER_V1:"
+HMAC_PREFIX = "HMAC_SHA256:"
 PBKDF2_ITERATIONS = 100_000
 SALT_SIZE = 16
 
@@ -89,29 +91,47 @@ def derive_affine_parameters(password, salt):
         password.encode("utf-8"),
         salt,
         PBKDF2_ITERATIONS,
-        dklen=32,
+        dklen=64,
     )
     a = VALID_A_VALUES[derived_key[0] % len(VALID_A_VALUES)]
     b = derived_key[1] % ALPHABET_SIZE
-    return a, b
+    auth_key = derived_key[32:64]
+    return a, b, auth_key
+
+def generate_hmac(auth_key, content):
+    return hmac.new(
+        auth_key,
+        content.encode("utf-8"),
+        hashlib.sha256,
+    ).hexdigest()
 
 def encrypt_file(file_path, password, output_path):
     content = file_path.read_text(encoding="utf-8")
     salt = generate_salt()
-    a, b = derive_affine_parameters(password, salt)
+    a, b, auth_key = derive_affine_parameters(password, salt)
     encrypted_content = encrypt_text(content, a, b)
+    content_hmac = generate_hmac(auth_key, encrypted_content)
 
-    output = f"{HEADER_PREFIX}{salt.hex()}\n{encrypted_content}"
+    output = f"{HEADER_PREFIX}{salt.hex()}\n{HMAC_PREFIX}{content_hmac}\n{encrypted_content}"
     output_path.write_text(output, encoding="utf-8")
 
 def decrypt_file(file_path, password, output_path):
     content = file_path.read_text(encoding="utf-8")
-    header, separator, encrypted_content = content.partition("\n")
+    parts = content.split("\n", 2)
 
-    if separator == "" or not header.startswith(HEADER_PREFIX):
+    if len(parts) != 3:
         raise ValueError("Arquivo cifrado inválido ou sem cabeçalho esperado.")
     
+    header, hmac_header, encrypted_content = parts
+
+    if not header.startswith(HEADER_PREFIX):
+        raise ValueError("Arquivo cifrado inválido ou sem cabeçalho esperado.")
+    
+    if not hmac_header.startswith(HMAC_PREFIX):
+        raise ValueError("Arquivo cifrado inválido ou sem HMAC esperado.")
+    
     salt_hex = header.removeprefix(HEADER_PREFIX)
+    expected_hmac = hmac_header.removeprefix(HMAC_PREFIX)
 
     try:
         salt = bytes.fromhex(salt_hex)
@@ -121,7 +141,12 @@ def decrypt_file(file_path, password, output_path):
     if len(salt) != SALT_SIZE:
         raise ValueError("Salt inválido no cabeçalho do arquivo cifrado.")
     
-    a, b = derive_affine_parameters(password, salt)
+    a, b, auth_key = derive_affine_parameters(password, salt)
+    calculated_hmac = generate_hmac(auth_key, encrypted_content)
+
+    if not hmac.compare_digest(expected_hmac, calculated_hmac):
+        raise ValueError("Senha incorreta ou arquivo cifrado adulterado.")
+    
     decrypted_content = decrypt_text(encrypted_content, a, b)
     output_path.write_text(decrypted_content, encoding="utf-8")
 
