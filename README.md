@@ -86,3 +86,24 @@ affine-cipher/
 
 Para executar o projeto, chame sempre o arquivo Python `affine_cipher.py`.
 O arquivo `.txt` deve ser passado como argumento, não executado diretamente pelo Python.
+
+## Referência bibliográfica
+
+A implementação da cifra afim foi baseada na descrição de cifras clássicas por substituição e aritmética modular apresentada em:
+
+STALLINGS, William. *Cryptography and Network Security: Principles and Practice*. 7. ed. Boston: Pearson, 2017.
+
+Também foi consultada a documentação oficial do Python para as bibliotecas padrão utilizadas no apoio à integridade e derivação de chave:
+
+- PYTHON SOFTWARE FOUNDATION. *hashlib - Secure hashes and message digests*. Disponível em: https://docs.python.org/3/library/hashlib.html.
+- PYTHON SOFTWARE FOUNDATION. *hmac - Keyed-Hashing for Message Authentication*. Disponível em: https://docs.python.org/3/library/hmac.html.
+
+## Uso de IA generativa
+
+Conforme a Instrução Normativa nº 16/2026 do IFRS, informa-se que houve uso de IA generativa como ferramenta de apoio no desenvolvimento deste trabalho.
+
+- IA utilizada: ChatGPT/Codex, da OpenAI.
+- Proporção estimada do trabalho com apoio de IA generativa: aproximadamente 30%.
+- Forma de uso: apoio na implementação e revisão do código Python, validação de ideias, organização da documentação e melhoria da clareza textual do README.
+- Responsabilidade: a IA generativa não foi utilizada como referência bibliográfica. As decisões finais, a revisão crítica, os testes e a responsabilidade pelo conteúdo permanecem com os autores do trabalho.
+- Referência normativa: INSTITUTO FEDERAL DE EDUCAÇÃO, CIÊNCIA E TECNOLOGIA DO RIO GRANDE DO SUL. *Instrução Normativa nº 16/2026 - GAB-REI*, 26 maio 2026. Disponível em: https://ifrs.edu.br/wp-content/uploads/2026/05/Instrucao-Normativa-n%C2%B0-16-2026.pdf.
